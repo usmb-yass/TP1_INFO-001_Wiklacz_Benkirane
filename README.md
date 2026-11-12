@@ -56,3 +56,8 @@ On retrouve bien le module n et l'exposant public e. La clé privée n'est pas p
 
 ### Question 9
 Pour chiffrer un message confidentiel destiné à une personne, on utilise la clé publique de cette personne. Seule sa clé privée permet de déchiffrer le message.
+
+
+###### En utilisant wget ou curl et les informations que vous a communiquées votre voisin, récupérer sa clé publique.
+Pour récupérer la clé et la sauvegarder dans un fichier :
+curl -O http://192.168.170.55/pub.wiklacza.pem
