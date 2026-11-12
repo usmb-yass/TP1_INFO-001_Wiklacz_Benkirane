@@ -35,3 +35,51 @@ Le certificat a été délivré par l'autorité GEANT TLS RSA 1.
 Le champ `s` (subject) désigne le propriétaire du certificat.
 
 Le champ `i` (issuer) désigne l'autorité de certification qui l'a délivré et signé.
+
+#### Question 15
+
+J'ai analysé le certificat de l'Université Grenoble Alpes avec la commande `openssl x509 -in cert0.pem -noout -text`.
+
+Le certificat contient une **clé publique RSA de 2048 bits**, avec un exposant public de 65537.
+
+Le certificat est signé avec l'algorithme **SHA-256 associé à RSA** (`sha256WithRSAEncryption`).
+
+Le champ CN (Common Name) contient `*.univ-grenoble-alpes.fr`, ce qui correspond aux sous-domaines de l'université.
+
+L'extension Subject Alternative Name (SAN) contient les noms supplémentaires pour lesquels le certificat est valide :
+- `*.univ-grenoble-alpes.fr`
+- `univ-grenoble-alpes.fr`
+
+Le certificat est valide du 20 octobre 2026 au 7 mai 2027, soit environ **199 jours**.
+
+Enfin, le lien vers le fichier `.crl` permet de consulter la liste des certificats révoqués par l'autorité de certification, afin de vérifier qu'un certificat n'a pas été invalidé avant sa date d'expiration.
+
+#### Question 16
+
+Le certificat de l'Université Grenoble Alpes a été signé par l'autorité de certification intermédiaire **GEANT TLS RSA 1**.
+
+La signature est calculée à partir de l'empreinte SHA-256 des données du certificat, puis en utilisant la clé privée RSA de l'autorité de certification.
+
+La formule simplifiée est :
+
+`S = H(M)^d mod n`
+
+Avec :
+- S : la signature numérique.
+- H(M) : l'empreinte SHA-256 des données à signer.
+- d : l'exposant privé de l'autorité de certification.
+- n : le module RSA de cette autorité.
+
+En pratique, RSA utilise également un encodage et un remplissage normalisés avant le calcul de la signature.
+
+La signature peut ensuite être vérifiée avec la clé publique de GEANT TLS RSA 1.
+
+#### Question 17
+
+J'ai affiché le certificat de l'autorité ayant délivré celui de l'Université Grenoble Alpes avec la commande `openssl x509 -in cert1.pem -noout -text`.
+
+Le sujet du certificat est `C=GR, O=Hellenic Academic and Research Institutions CA, CN=GEANT TLS RSA 1`.
+
+Il contient une clé publique RSA de 3072 bits et utilise l'algorithme de signature SHA-256 avec RSA.
+
+Ce certificat a été signé par l'autorité de certification HARICA TLS RSA Root CA 2021.
