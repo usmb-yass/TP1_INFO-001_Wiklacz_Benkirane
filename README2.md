@@ -83,3 +83,33 @@ Le sujet du certificat est `C=GR, O=Hellenic Academic and Research Institutions 
 Il contient une clé publique RSA de 3072 bits et utilise l'algorithme de signature SHA-256 avec RSA.
 
 Ce certificat a été signé par l'autorité de certification HARICA TLS RSA Root CA 2021.
+
+#### Question 18
+
+J'ai vérifié la chaîne de certification avec la commande :
+
+`openssl verify -CAfile /etc/pki/tls/certs/ca-bundle.crt -untrusted chain.pem cert0.pem`
+
+Le résultat `cert0.pem: OK` confirme que la chaîne peut être validée jusqu'à une autorité de confiance du système.
+
+Chaque certificat possède les informations nécessaires à la vérification de celui du niveau inférieur, notamment la clé publique et les informations d'identification de l'autorité signataire.
+
+Le dernier certificat envoyé par le serveur, `HARICA TLS RSA Root CA 2021`, a été signé par `Hellenic Academic and Research Institutions RootCA 2015`.
+
+Le certificat de cette autorité racine peut être recherché dans le magasin de certificats de confiance d'AlmaLinux, notamment dans `/etc/pki/ca-trust/extracted/openssl/ca-bundle.trust.crt`.
+
+#### Question 19
+
+J'ai extrait le certificat racine HARICA TLS RSA Root CA 2021 depuis le magasin de certificats de confiance d'AlmaLinux.
+
+En comparant les champs `subject` et `issuer`, j'ai constaté qu'ils sont identiques. Cela signifie que l'autorité de certification est elle-même l'émettrice de son certificat.
+
+La signature RSA est calculée selon la formule simplifiée :
+
+`S = Enc(H(M))^d mod n`
+
+où `H(M)` est l'empreinte des données du certificat, `Enc` représente l'encodage normalisé de la signature RSA, `d` l'exposant privé et `n` le module RSA.
+
+Il s'agit d'un **certificat racine auto-signé**.
+
+J'ai confirmé sa validité avec la commande `openssl verify -CAfile root-ca1.pem root-ca1.pem`, qui retourne `root-ca1.pem: OK`.
