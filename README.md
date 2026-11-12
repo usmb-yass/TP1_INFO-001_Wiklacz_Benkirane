@@ -36,3 +36,23 @@ Il y a la signature du certificat, la clé RSA publique, les informations de l'a
 - Puis, il calcule le hash des informations du certificat sans la signature : h = hash(infos_certif)
 - Il récupère ensuite la clé publique de la CA (K_PUB_CA) qui a signé le certificat donc de ca1.
 - Le navigateur calcule ensuite h' = D_K_PUB_CA(s) avec s la signature présente dans le certificat.
+
+### Question 5
+Le module n possède une longueur de 1024 bits.
+
+- Chiffrement RSA : C = M^e mod n
+- Déchiffrement RSA : M = C^d mod n
+
+L'exposant public e vaut 65537. Il est facile à connaître, mais cela ne pose aucun problème puisque la sécurité RSA repose sur la confidentialité de la clé privée.
+
+### Question 6
+Chiffrer une clé publique n'a aucun intérêt puisqu'elle est destinée à être partagée. En revanche, chiffrer la clé privée permet de la protéger contre une utilisation non autorisée.
+
+### Question 7
+La clé publique utilise le format PEM, qui contient des données DER encodées en Base64. Cet encodage permet de stocker et de transmettre facilement la clé sous forme de texte ASCII.
+
+### Question 8
+On retrouve bien le module n et l'exposant public e. La clé privée n'est pas présente. Disposer d'un fichier contenant uniquement la clé publique permet de la partager sans risquer de divulguer la clé privée.
+
+### Question 9
+Pour chiffrer un message confidentiel destiné à une personne, on utilise la clé publique de cette personne. Seule sa clé privée permet de déchiffrer le message.
