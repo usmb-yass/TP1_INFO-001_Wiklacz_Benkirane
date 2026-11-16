@@ -113,3 +113,80 @@ où `H(M)` est l'empreinte des données du certificat, `Enc` représente l'encod
 Il s'agit d'un **certificat racine auto-signé**.
 
 J'ai confirmé sa validité avec la commande `openssl verify -CAfile root-ca1.pem root-ca1.pem`, qui retourne `root-ca1.pem: OK`.
+
+### Question 20
+
+J'ai analysé le certificat de l'autorité racine Root Lorne avec la commande `openssl x509 -in certs/ca.cert.pem -noout -text`.
+
+J'ai constaté que cette autorité utilise une **clé cryptographique à courbe elliptique (ECC) de 256 bits**, basée sur la courbe **prime256v1 (NIST P-256)**.
+
+Le certificat est valide du 12 novembre 2025 au 7 novembre 2045, soit presque 20 ans.
+
+Les champs `Subject` et `Issuer` sont identiques et désignent tous les deux `Root Lorne`. Les identifiants de clé du sujet et de l'autorité sont également identiques. Ces éléments indiquent qu'il s'agit d'un certificat racine auto-signé.
+
+L'algorithme de signature utilisé est **ECDSA avec SHA-256** (`ecdsa-with-SHA256`).
+
+L'extension `X509v3 Key Usage` autorise trois usages :
+- **Digital Signature** : signature numérique.
+- **Certificate Sign** : signature de certificats pour d'autres autorités ou serveurs.
+- **CRL Sign** : signature des listes de révocation de certificats.
+
+Enfin, l'extension `Basic Constraints` indique `CA:TRUE`, ce qui confirme que ce certificat appartient à une autorité de certification.
+
+### Question 21
+
+J'ai configuré le paramètre `dir` de la section `[ CA_default ]` avec la valeur `/home/etudiant/ca`.
+
+La clé privée de mon autorité de certification intermédiaire est stockée dans le fichier `/home/etudiant/ca/private/intermediate.key.pem`.
+
+Le certificat signé par Root Lorne est stocké dans `/home/etudiant/ca/certs/intermediate.cert.pem`.
+
+### Question 22
+
+J'ai choisi de générer une clé RSA de 3072 bits, protégée par un chiffrement AES-128.
+
+Pour cela, j'ai utilisé la commande suivante :
+
+`openssl genpkey -algorithm RSA -aes-128-cbc -out private/intermediate.key.pem -pkeyopt rsa_keygen_bits:3072`
+
+J'ai utilisé mon identifiant universitaire comme passphrase afin de protéger la clé privée.
+
+### Question 23
+
+La présence d'une signature dans une demande de certificat (CSR) peut sembler incongrue puisque cette demande n'a pas encore été validée par une autorité de certification.
+
+En réalité, cette signature est réalisée avec la clé privée correspondant à la clé publique présente dans la CSR.
+
+Elle permet à l'autorité de certification de vérifier que le demandeur possède bien la clé privée associée à la clé publique qu'il souhaite faire certifier.
+
+Cette signature constitue donc une preuve de possession de la clé privée, mais ne garantit pas à elle seule l'identité du demandeur.
+
+### Question 24
+
+Il est préférable de générer la clé privée directement sur la machine qui hébergera le serveur HTTPS, c'est-à-dire ma VM2 (`tls-serv-wiklacza`, 192.168.170.157).
+
+Cela évite de transférer la clé privée sur le réseau et limite les risques de compromission.
+
+J'ai donc généré la clé RSA de 2048 bits directement sur le serveur, dans le fichier `/etc/pki/tls/private/serveur_http.pem`.
+
+Seule la demande de certificat (CSR), qui ne contient pas la clé privée, a été transmise à mon autorité de certification intermédiaire pour signature.
+
+### Question 25
+
+La troisième solution, qui consiste à faire confiance à l'autorité de certification racine, est la plus pertinente.
+
+En effet, elle permet de valider automatiquement tous les certificats délivrés par les autorités intermédiaires reconnues par cette racine, sans devoir installer individuellement chaque certificat.
+
+Cette solution facilite la gestion des certificats et permet de centraliser la confiance au niveau de Root Lorne.
+
+Le serveur doit néanmoins transmettre les certificats intermédiaires nécessaires à la vérification de la chaîne.
+
+### Question 26
+
+J'ai ajouté la ligne suivante dans le fichier `/etc/hosts` de ma machine serveur :
+
+`127.0.0.1 www.wiklacza.fr dev.wiklacza.fr`
+
+Cette modification permet d'associer les noms de domaine présents dans mon certificat à l'adresse locale du serveur.
+
+Le client HTTPS peut ainsi accéder au serveur en utilisant le nom `www.wiklacza.fr`, pour lequel le certificat a été délivré, plutôt que l'adresse IP `127.0.0.1`.
