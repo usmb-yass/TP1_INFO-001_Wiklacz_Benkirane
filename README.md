@@ -11,9 +11,10 @@ Auteurs :
 CHiffrement avec RSA :
 - C = M<sup>e</sup> (mod n)
 e étant l'exposant public
+n le modulo
 
 Déchiffrement :
-- M=C<sup>d</sup> (mod n)
+- M = C<sup>d</sup> (mod n)
 d étant l'exposant privé
 
 
@@ -116,3 +117,194 @@ Le serveur a renvoyé 3 certificats :
 
 x509 permet à la commande openssl de savoir dans quel format le certificat est écrit. Le sujet du certificat est Université Grenoble Alpes.
 Le sujet indique les éléments qui permettent d'identifier l'entité à qui appartient le certificat. C représente le pays, ST représente l'état ou région, L représente la ville, O représente le nom de l'organisation ou entreprise à qui appartient le certificat, et CN représente le nom du serveur principal auquel le certificat est attribué, il représente généralement le ou les noms de domaine principaux. Ici il s'agit de *.univ-grenoble-alpes.fr donc il représente tous les sous-domaines de univ-grenoble-alpes.fr.
+
+
+
+### Question 14
+###### Que représente le « s », le « i » ?
+
+Le s représente le propriétaire du certificat et le i indique l'autorité de certification (CA) qui a émis le certificat.
+
+
+### Question 15
+###### On analyse le contenu du certificat de www.univ-grenoble-alpes.fr. Quelle partie d'une clé RSA, le certificat contient-il ? Quels algorithmes ont été utilisés pour signer le certificat ? Que contient l’attribut CN présent dans le « sujet » ? Quel attribut contient les autres noms de machine pour lequel le certificat peut être utilisé ? Quelle est la durée de validité du certificat ? Quel est l'utilité du lien pointant vers un fichier .crl ?
+
+Le certificat contient le modulus et l'exposant de la clé RSA publique.
+
+Le certificat a été signé avec ecdsa with SHA256 et sha256 With RSA Encryption.
+
+L'attribut CN contient *.univ-grenoble-alpes.fr, il représente généralement le ou les noms de domaine principaux. Ici il s'agit de *.univ-grenoble-alpes.fr donc il représente tous les sous-domaines de univ-grenoble-alpes.fr.
+
+C'est l'attribut X509v3 Subject Alternative Name qui contient les autres noms de machines pour lequel le certificat peut être utilisé.
+
+Le certificat a une durée de validité de 6-7 mois.
+
+Le fichier .crl permet de récupérer la liste des certificats révoqués par le CA.
+
+
+
+### Question 16
+###### Par qui le certificat de www.univ-grenoble-alpes.fr a-t-il été signé ? Soit E l’algorithme de chiffrement RSA, donner la formule utilisée pour calculer la signature présente dans le certificat de www.univ-grenoble-alpes.fr.
+
+Le certificat a été signé par Hellenic Academic and Research Institutions CA.
+
+
+
+### Question 17
+###### Afficher (ou télécharger) le certificat de la CA qui a délivré le certificat de de www.univ-grenoble-alpes.fr. Relever le sujet/objet de ce certificat. Quelle est la taille de la clé publique présente dans ce certificat ? Par quelle CA ce certificat a-t-il été signé ?
+
+###### Intermédiaire
+
+curl -o ca-intermediaire.cer http://crt.harica.gr/HARICA-GEANT-TLS-R1.cer
+
+openssl x509 -inform DER -in ca-intermediaire.cer -noout -text
+
+Subject: C=GR, O=Hellenic Academic and Research Institutions CA, CN=GEANT TLS RSA 1
+
+Public-Key: (3072 bit)
+
+Le certificat a été signé par Hellenic Academic and Research Institutions CA, CN=GEANT TLS RSA 1
+
+###### CA
+
+curl -o ca.cer http://crt.harica.gr/HARICA-TLS-Root-2021-RSA.cer
+
+Subject: C=GR, O=Hellenic Academic and Research Institutions CA, CN=HARICA TLS RSA Root CA 2021
+
+Public-Key: (4096 bit)
+
+L'issuer et le subject sont les même, il est auto-signé. C'est normal, il faut bien une autorité initiale donc elle doit s'auto-certifier.
+
+
+
+
+
+
+
+##### On s’intéresse à la chaîne de certification complète.
+
+openssl s_client -connect www.univ-grenoble-alpes.fr:443 \
+  -servername www.univ-grenoble-alpes.fr -showcerts </dev/null 2>/dev/null \
+  | awk '/-----BEGIN CERTIFICATE-----/{n++} n>0{print > ("cert" n ".pem")}'
+
+for f in cert*.pem; do
+    echo "===== $f ====="
+    openssl x509 -in "$f" -noout -subject -issuer
+done
+
+
+
+
+### Question 18
+###### Pour chaque certificat de niveau n, vérifier rapidement qu’il contient les informations nécessaires pour valider le certificat de niveau n-1. On s’intéresse au certificat de dernier niveau (lorsque j’ai effectué la manipulation, il s’agissait du niveau n2). Quel certificat permet de valider ce certificat ? Où se trouve-t-il ?
+
+===== cert1.pem =====
+subject=C=FR, ST=Auvergne-Rhône-Alpes, L=Saint-Martin-d'Hères, O=Université Grenoble Alpes, CN=*.univ-grenoble-alpes.fr
+issuer=C=GR, O=Hellenic Academic and Research Institutions CA, CN=GEANT TLS RSA 1
+===== cert2.pem =====
+subject=C=GR, O=Hellenic Academic and Research Institutions CA, CN=GEANT TLS RSA 1
+issuer=C=GR, O=Hellenic Academic and Research Institutions CA, CN=HARICA TLS RSA Root CA 2021
+===== cert3.pem =====
+subject=C=GR, O=Hellenic Academic and Research Institutions CA, CN=HARICA TLS RSA Root CA 2021
+issuer=C=GR, L=Athens, O=Hellenic Academic and Research Institutions Cert. Authority, CN=Hellenic Academic and Research Institutions RootCA 2015
+
+Le 3ème certificat est validé par un certificat qui se trouve dans le magasin de certificats de confiance du système ou du navigateur, car il s'agit de la CA racine de confiance.
+
+openssl x509 -in cert3.pem -noout -issuer -subject
+
+
+
+
+
+
+cat /etc/pki/tls/certs/ca-bundle.crt
+
+openssl x509 -in root-ca1.pem -noout -text
+
+
+
+
+
+### Question 19
+###### Comparer les champs subject et issuer. Qu’en déduisez-vous ? Donnez la formule qui a permis de générer la signature de ce certificat ? Comment s’appelle ce type de certificat ?
+
+Issuer: C=GR, L=Athens, O=Hellenic Academic and Research Institutions Cert. Authority, CN=Hellenic Academic and Research Institutions RootCA 2015
+
+Subject: C=GR, L=Athens, O=Hellenic Academic and Research Institutions Cert. Authority, CN=Hellenic Academic and Research Institutions RootCA 2015
+
+valide pendant 35 ans
+
+Le certificat est auto-signé
+
+SHA256^d mod n
+
+C'est un certificat racine
+
+
+
+
+
+### Question 21
+###### Quelle valeur avez-vous mise dans le paramètre dir de la section CA_default ? Dans quel dossier et sous quel nom la clé privée de la CA devra-t-elle être stockée ? Dans quel dossier et sous quel nom le certificat de la CA devra-t-il être stocké ?
+
+J'ai mis dir = /home/etudiant/ca
+
+La clé privée sera dans private_key = /home/etudiant/ca/private/ sous le nom intermediate.key.pem
+Le certificat de la CA sera dans certificate = /home/etudiant/ca/certs/ sous le nom intermediate.cert.pem
+
+
+
+### Question 22
+###### Relever la commande saisie pour créer la clé
+
+// générer la clé
+
+openssl ecparam -name prime256v1 -genkey -noout -out private/intermediate.key.pem
+
+// chiffrer la clé avec 
+
+openssl ec -in private/intermediate.key.pem -aes128 -out private/intermediate.key.pem
+
+
+
+
+
+
+openssl req -config openssl.cnf -new -sha256 -key private/intermediate.key.pem \
+-out csr/intermediate.csr.pem -subj "/C=FR/ST=Savoie/L=Chambery/O=TP Securite/CN=RA benkirya"
+
+
+
+
+
+
+### Question 23
+###### On constate que la demande de certificat contient déjà une signature. Pourquoi est-ce que la présence de cette signature peut être qualifiée d’incongru ? Rechercher sur Internet quel est l’intérêt de cette signature.
+
+La présence de cette signature peut être qualifiée d'**incongrue** car le demandeur signe lui-même sa propre demande de certificat.
+
+En effet, il utilise sa propre clé privée pour signer des informations qu'il fournit lui-même.
+
+Cela peut sembler paradoxal :
+
+- Le demandeur affirme lui-même que les informations de sa demande sont correctes.
+- Sa signature ne garantit absolument pas son identité.
+- N'importe qui peut créer une paire de clés et signer une demande de certificat.
+
+**Alors pourquoi cette signature existe-t-elle ?**
+
+Elle sert uniquement à :
+
+1. Garantir l'intégrité du CSR (la demande n'a pas été modifiée).
+2. Prouver que le demandeur possède bien la clé privée associée à la clé publique incluse dans le CSR.
+
+**Conclusion :** cette signature est incongrue si on l'interprète comme une preuve d'identité ou de confiance. Elle n'est qu'une preuve de possession de la clé privée, pas une validation de l'identité du demandeur.
+
+
+
+
+
+
+
+
+
