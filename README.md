@@ -349,3 +349,17 @@ je l'ai mis dans ~/ca/certs
 
 
 
+
+
+
+
+### Question 24
+###### Sur quelle machine est-il pertinent de générer la clé de chiffrement asymétrique qui sera utilisée par le serveur ?
+
+Sur la machine serveur tls-serv-benkirya car c'est elle qui doit conserver la clé privée associée.
+
+
+sudo openssl req -new -key /etc/pki/tls/private/serveur_http.pem -out serveur_http.csr.pem -subj "/C=FR/ST=Rhone/L=Lyon/O= Canut benkirya inc/CN=*.benkirya.fr" -addext "subjectAltName = DNS:www.benkirya.fr, DNS:dev.benkirya.fr"
+
+
+
