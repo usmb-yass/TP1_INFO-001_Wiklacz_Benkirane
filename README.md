@@ -56,3 +56,63 @@ On retrouve bien le module n et l'exposant public e. La clé privée n'est pas p
 
 ### Question 9
 Pour chiffrer un message confidentiel destiné à une personne, on utilise la clé publique de cette personne. Seule sa clé privée permet de déchiffrer le message.
+
+
+###### En utilisant wget ou curl et les informations que vous a communiquées votre voisin, récupérer sa clé publique.
+Pour récupérer la clé et la sauvegarder dans un fichier :
+```
+curl -O http://192.168.170.55/pub.wiklacza.pem
+```
+
+
+### Question 10
+###### Rechercher tous les paramètres de la commande openssl pkeyutl -encrypt … pour chiffrer un message. Le message en clair sera dans un fichier nommé clair.txt. Ce fichier contiendra « Bonjour de votre_nom ». Le message chiffré devra s’appeler cipher.bin.
+```
+openssl pkeyutl -encrypt -pubin -inkey alain/pub.wiklacza.pem -in clair.txt -out cipher.bin
+```
+
+
+
+###### Copier un des fichiers cipher.bin généré dans le dossier /var/www/html. Indiquer à votre voisin qu’il peut télécharger le fichier.
+
+
+
+### Question 11
+###### Copier un des fichiers cipher.bin généré dans le dossier /var/www/html. Indiquer à votre voisin qu’il peut télécharger le fichier
+
+On copie un fichier dans le serveur web.
+```
+sudo cp cipher.bin.3 /var/www/html/
+```
+
+
+On déchiffre le fichier cipher.bin en le mettant en entrée de la commande pkeyutl avec l'argument decrypt. En clé d'entrée on utilise rsa_keys.pem qui contient la clé privée.s
+
+```
+openssl pkeyutl -decrypt -inkey ../rsa_keys.pem -in cipher.bin
+```
+
+
+### Question 12
+###### Lire dans la page de manuel de s_client le rôle de l’option -showcerts. Expliquer le rôle de cette option. Après avoir parcouru le résultat de la commande s_client, indiquer le nombre de certificats qui ont été envoyés par le serveur.
+
+```
+-showcerts
+           Displays the server certificate list as sent by the server: it only consists of certificates the server has sent (in the order the  server  has
+           sent them). It is not a verified chain.
+```
+
+Cette option permet d'afficher la liste des certificats envoyés par le serveurs. Ils ne sont pas vérifiés, il s'agit uniquement de la sortie brute des certificats envoyés.
+
+Le serveur a renvoyé 3 certificats :
+- Université Grenoble Alpes
+- Hellenic Academic and Research Institutions CA (auto-signé)
+- Hellenic Academic and Research Institutions CA (signé par Hellenic Academic and Research Institutions Cert. Authority)
+
+
+### Question 13
+###### Que signifie le x509 dans la commande saisie ? Quel est le sujet du certificat ? Expliquer complètement la notation utilisée dans le sujet (C=FR, ST=Auvergne…). Que signifie CN ? Quel est l’organisme qui a délivré le certificat ?
+
+
+x509 permet à la commande openssl de savoir dans quel format le certificat est écrit. Le sujet du certificat est Université Grenoble Alpes.
+Le sujet indique les éléments qui permettent d'identifier l'entité à qui appartient le certificat. C représente le pays, ST représente l'état ou région, L représente la ville, O représente le nom de l'organisation ou entreprise à qui appartient le certificat, et CN représente le nom du serveur principal auquel le certificat est attribué, il représente généralement le ou les noms de domaine principaux. Ici il s'agit de *.univ-grenoble-alpes.fr donc il représente tous les sous-domaines de univ-grenoble-alpes.fr.
