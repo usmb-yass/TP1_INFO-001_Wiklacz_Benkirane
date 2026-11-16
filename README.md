@@ -244,6 +244,27 @@ C'est un certificat racine
 
 
 
+
+### Question 20
+###### Quelle est le type de clé utilisée ? Quelle est la taille de la clé ? Quelle courbe est utilisée ? Quelle est la durée de validité ? Qu’est-ce qui vous permet de dire qu’il s’agit d’un certificat « racine » ou auto-signé ? Pour quels « X509v3 Key Usage » cette autorité de certification peut-elle être utilisée ?
+
+clé id-ecPublicKey
+taille 256 bit
+courbe P-256
+valide 20 ans
+Issuer et Subject sont les même donc certificat « racine » ou auto-signé
+X509v3 Key Usage: critical
+                Digital Signature, Certificate Sign, CRL Sign
+
+
+
+
+
+
+
+
+
+
 ### Question 21
 ###### Quelle valeur avez-vous mise dans le paramètre dir de la section CA_default ? Dans quel dossier et sous quel nom la clé privée de la CA devra-t-elle être stockée ? Dans quel dossier et sous quel nom le certificat de la CA devra-t-il être stocké ?
 
@@ -271,9 +292,7 @@ openssl ec -in private/intermediate.key.pem -aes128 -out private/intermediate.ke
 
 
 openssl req -config openssl.cnf -new -sha256 -key private/intermediate.key.pem \
--out csr/intermediate.csr.pem -subj "/C=FR/ST=Savoie/L=Chambery/O=TP Securite/CN=RA benkirya"
-
-
+-out csr/intermediate.csr.pem -subj "/C=FR/ST=Savoie/L=Chambery/O=TP Sécurité/CN=RA benkirya"
 
 
 
@@ -305,6 +324,28 @@ Elle sert uniquement à :
 
 
 
+
+
+##### Demander à l’autorité de certification racine de créer un certificat pour votre autorité de certification intermédiaire :
+
+openssl ca -config openssl.cnf -extensions v3_intermediate_ca \
+-days 3650 -notext -md sha256 -in csr/benkirya.csr.pem \
+-out certs/benkirya.cert.pem
+
+
+
+
+##### Vérifier le contenu du certificat :
+cd cert
+openssl x509 -in benkirya.cert.pem -noout -text
+
+
+
+
+
+##### Copier-coller le certificat au format PEM pour qu’il soit présent sur votre machine tls-cavotre_login. Attention à enregistrer le fichier au bon emplacement et avec le bon nom.
+
+je l'ai mis dans ~/ca/certs
 
 
 
