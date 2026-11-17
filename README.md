@@ -244,6 +244,27 @@ C'est un certificat racine
 
 
 
+
+### Question 20
+###### Quelle est le type de clé utilisée ? Quelle est la taille de la clé ? Quelle courbe est utilisée ? Quelle est la durée de validité ? Qu’est-ce qui vous permet de dire qu’il s’agit d’un certificat « racine » ou auto-signé ? Pour quels « X509v3 Key Usage » cette autorité de certification peut-elle être utilisée ?
+
+clé id-ecPublicKey
+taille 256 bit
+courbe P-256
+valide 20 ans
+Issuer et Subject sont les même donc certificat « racine » ou auto-signé
+X509v3 Key Usage: critical
+                Digital Signature, Certificate Sign, CRL Sign
+
+
+
+
+
+
+
+
+
+
 ### Question 21
 ###### Quelle valeur avez-vous mise dans le paramètre dir de la section CA_default ? Dans quel dossier et sous quel nom la clé privée de la CA devra-t-elle être stockée ? Dans quel dossier et sous quel nom le certificat de la CA devra-t-il être stocké ?
 
@@ -271,9 +292,7 @@ openssl ec -in private/intermediate.key.pem -aes128 -out private/intermediate.ke
 
 
 openssl req -config openssl.cnf -new -sha256 -key private/intermediate.key.pem \
--out csr/intermediate.csr.pem -subj "/C=FR/ST=Savoie/L=Chambery/O=TP Securite/CN=RA benkirya"
-
-
+-out csr/intermediate.csr.pem -subj "/C=FR/ST=Savoie/L=Chambery/O=TP Sécurité/CN=RA benkirya"
 
 
 
@@ -303,6 +322,92 @@ Elle sert uniquement à :
 
 
 
+
+
+
+
+##### Demander à l’autorité de certification racine de créer un certificat pour votre autorité de certification intermédiaire :
+
+openssl ca -config openssl.cnf -extensions v3_intermediate_ca \
+-days 3650 -notext -md sha256 -in csr/benkirya.csr.pem \
+-out certs/benkirya.cert.pem
+
+
+
+
+##### Vérifier le contenu du certificat :
+cd cert
+openssl x509 -in benkirya.cert.pem -noout -text
+
+
+
+
+
+##### Copier-coller le certificat au format PEM pour qu’il soit présent sur votre machine tls-cavotre_login. Attention à enregistrer le fichier au bon emplacement et avec le bon nom.
+
+je l'ai mis dans ~/ca/certs
+
+
+
+
+
+
+
+### Question 24
+###### Sur quelle machine est-il pertinent de générer la clé de chiffrement asymétrique qui sera utilisée par le serveur ?
+
+Sur la machine serveur tls-serv-benkirya car c'est elle qui doit conserver la clé privée associée.
+
+
+sudo openssl req -new -key /etc/pki/tls/private/serveur_http.pem -out serveur_http.csr.pem -subj "/C=FR/ST=Rhone/L=Lyon/O=Canut benkirya inc/CN=*.benkirya.fr" -addext "subjectAltName = DNS:www.benkirya.fr, DNS:dev.benkirya.fr"
+
+
+
+
+
+➢ http://@IP_serveur : L'URL / et toutes les URL autres que /admin/ sont servies par <b>web1</b>.
+➢ http://@IP_serveur/admin/ : L'URL /admin/ et les sous URL de /admin/ sont servies par <b>web2<b>.
+➢ http://@IP_serveur/picture/ : Picture web1
+➢ http://@IP_serveur/admin/styles. : Styles web2
+
+
+
+Placer la clé privée du serveur et le certificat du serveur aux emplacements adéquats. :
+sudo cp /etc/pki/serveur_http.cert.pem nginx-reverse/ssl/
+sudo cp /etc/pki/tls/private/serveur_http.pem nginx-reverse/ssl/
+
+
+###### Vérifier en rajoutant à la commande l’option permettant d’utiliser le mode insecure de curl que, même si les certificats ne peuvent pas être vérifiés, le serveur web fonctionne correctement.
+curl -k https://192.168.170.183/admin/
+
+Ca fonctionne.
+
+
+
+
+
+### Question 25
+###### Justifier que la 3ème solution est la plus pertinente.
+
+La troisième solution est la plus pertinente car le certificat de l'autorité racine (Root Lorne) permet de faire confiance à tous les certificats des autorités intermédiaires.
+
+Ça permet également de valider les futurs certificats délivrés par les autorités intermédiaires sans devoir modifier les machines clientes.
+
+
+
+
+###### A partir de la page de manuel (commande man) de la commande update-ca-trust et de recherches sur Internet déterminer comment ajouter un certificat racine sous Redhat.
+
+sudo cp ~/root-ca-lorne.pem /etc/pki/ca-trust/source/anchors/
+sudo update-ca-trust
+
+
+
+### Question 26
+###### Quelle modification (ligne modifiée ou ajoutée) avez-vous effectuée dans le fichier hosts ?
+
+On ajoute ceci :
+127.0.0.1    www.benkirya.fr
 
 
 
