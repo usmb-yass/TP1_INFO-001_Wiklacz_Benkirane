@@ -359,7 +359,57 @@ je l'ai mis dans ~/ca/certs
 Sur la machine serveur tls-serv-benkirya car c'est elle qui doit conserver la clé privée associée.
 
 
-sudo openssl req -new -key /etc/pki/tls/private/serveur_http.pem -out serveur_http.csr.pem -subj "/C=FR/ST=Rhone/L=Lyon/O= Canut benkirya inc/CN=*.benkirya.fr" -addext "subjectAltName = DNS:www.benkirya.fr, DNS:dev.benkirya.fr"
+sudo openssl req -new -key /etc/pki/tls/private/serveur_http.pem -out serveur_http.csr.pem -subj "/C=FR/ST=Rhone/L=Lyon/O=Canut benkirya inc/CN=*.benkirya.fr" -addext "subjectAltName = DNS:www.benkirya.fr, DNS:dev.benkirya.fr"
+
+
+
+
+
+➢ http://@IP_serveur : L'URL / et toutes les URL autres que /admin/ sont servies par <b>web1</b>.
+➢ http://@IP_serveur/admin/ : L'URL /admin/ et les sous URL de /admin/ sont servies par <b>web2<b>.
+➢ http://@IP_serveur/picture/ : Picture web1
+➢ http://@IP_serveur/admin/styles. : Styles web2
+
+
+
+Placer la clé privée du serveur et le certificat du serveur aux emplacements adéquats. :
+sudo cp /etc/pki/serveur_http.cert.pem nginx-reverse/ssl/
+sudo cp /etc/pki/tls/private/serveur_http.pem nginx-reverse/ssl/
+
+
+###### Vérifier en rajoutant à la commande l’option permettant d’utiliser le mode insecure de curl que, même si les certificats ne peuvent pas être vérifiés, le serveur web fonctionne correctement.
+curl -k https://192.168.170.183/admin/
+
+Ca fonctionne.
+
+
+
+
+
+### Question 25
+###### Justifier que la 3ème solution est la plus pertinente.
+
+La troisième solution est la plus pertinente car le certificat de l'autorité racine (Root Lorne) permet de faire confiance à tous les certificats des autorités intermédiaires.
+
+Ça permet également de valider les futurs certificats délivrés par les autorités intermédiaires sans devoir modifier les machines clientes.
+
+
+
+
+###### A partir de la page de manuel (commande man) de la commande update-ca-trust et de recherches sur Internet déterminer comment ajouter un certificat racine sous Redhat.
+
+sudo cp ~/root-ca-lorne.pem /etc/pki/ca-trust/source/anchors/
+sudo update-ca-trust
+
+
+
+### Question 26
+###### Quelle modification (ligne modifiée ou ajoutée) avez-vous effectuée dans le fichier hosts ?
+
+On ajoute ceci :
+127.0.0.1    www.benkirya.fr
+
+
 
 
 
